@@ -23,6 +23,7 @@
     "dragonsurvival.BonemealEffectMixin",
     "dragonsurvival.MixinDragonGrowthHandler",
     "dragonsurvival.TreasureBlockMixin",
+    "dragonsurvival.DragonHeartLootModifierMixin",
     "terrablender.CloneParameterListMixin",
     "minecraft.ParameterListAccessor",
     "minecraft.PossibleBiomesFilterMixin",
