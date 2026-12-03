@@ -87,7 +87,10 @@ public final class LoongPalaceProtectionHandler {
         Item heldItem = player.getItemInHand(event.getHand()).getItem();
         // 龙魂塑像：龙宫保护会拦下放置，若不提前说明，玩家只会看到 FTB 的通用“操作被阻止”。
         // 见 PorkChop-ZLG/BeLoong#461（教程教玩家在龙宫摆放龙魂，放置被拦后物品曾整格消失）。
-        if (isDragonSoul(heldItem) && shouldPreventEdit(player, event.getLevel())) {
+        // 只在蹲下时拦：龙之生存的 DragonSoulItem#place 同样以 isCrouching 为前置，
+        // 不蹲的右键是“存入/取出龙魂”（use 路径），不能一并挡掉。
+        if (player.isShiftKeyDown() && isDragonSoul(heldItem)
+                && shouldPreventEdit(player, event.getLevel())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
             denyPlayerInteraction(player, event.getHand(), false, Component.translatable(
