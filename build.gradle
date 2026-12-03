@@ -220,6 +220,17 @@ dependencies {
     compileOnly "curse.maven:beyonddimensions-1222890:7866935"
     localRuntime "curse.maven:beyonddimensions-1222890:7866935"
 
+    // Explorer's Compass（结构罗盘）— 可选依赖
+    // mixin/explorerscompass/ExplorersCompassStructureListMixin 用字符串 targets +
+    // @Pseudo + require = 0，编译期不需要它的类，但按 AGENTS.md 四「Gradle 依赖 / toml
+    // 声明 / mixin 注解」三段须齐全，且 dev 运行时要真实加载 EC 才能验证 mixin 应用
+    // 与 runClient（toml 侧 explorerscompass optional 已声明、不写 versionRange，先例同 betterendisland）。
+    // 坐标 7892943 = 1.21.1-3.4.0-neoforge，jar sha256 与包内
+    // mods/[结构罗盘] ExplorersCompass-1.21.1-3.4.0-neoforge.jar 逐字节一致。
+    // compileOnly 与 localRuntime 锁同一文件号，避免「按 A 编译、按 B 运行」的偏差。
+    compileOnly "curse.maven:explorers-compass-491794:7892943"
+    localRuntime "curse.maven:explorers-compass-491794:7892943"
+
     // BWG + 三个前置（TerraBlender / CorgiLib / Oh The Trees You'll Grow）— 可选依赖
     // 注意：BWG 不设 compileOnly。群系启用状态通过反射读取 BWGWorldGenConfig，
     // 以避免方法校验期解析该类导致 BWG 缺席时 NoClassDefFoundError（见 DisasterBiomeSubstitution）
