@@ -3,6 +3,8 @@ package com.zonlong.beloong.mixin.dragonsurvival;
 import by.dragonsurvivalteam.dragonsurvival.network.flight.ToggleFlight;
 import by.dragonsurvivalteam.dragonsurvival.registry.attachments.FlightData;
 import com.zonlong.beloong.registry.ModAttributes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +23,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *   <li>玩家是否试图展翅（{@code !flight.areWingsSpread}，即翅膀当前是收起的）</li>
  *   <li>有效飞行等级是否 &lt; 0</li>
  * </ul>
- * 若两者均满足，则直接返回 {@code Result.NONE}（无动作/无提示）。
+ * 若两者均满足，则直接返回 {@code Result.NONE}（无动作）。
+ *
+ * <h3>为什么这里要自己发提示</h3>
+ * {@code Result.NONE} 在客户端不显示任何消息（{@code ClientFlightHandler.handleToggleResult} 的
+ * switch 里根本没有 NONE 分支），而 vanilla 的其它失败原因（饥饿、翅膀被束缚、技能被禁用）都会
+ * 各自给出消息。于是"禁空期间按 G"在玩家侧表现为<b>按下键毫无反应</b>——正是 issue #426
+ * 「乙太龙不知为啥突然不能飞」的观感。故门控生效时用与 {@link com.zonlong.beloong.registry.FlightBanEffect}
+ * 相同的消息键提示一次，语义准确且无需新增翻译键。
  *
  * <h3>线程说明</h3>
  * 由于注入点位于 {@code context.enqueueWork} 的 lambda 内，属性读取在服务端主线程执行，
@@ -49,6 +58,10 @@ public class ToggleFlightMixin {
         if (!flight.areWingsSpread && ModAttributes.getFlightLevel(player) < 0.0) {
             // 返回 NONE 而非 WINGS_BLOCKED——NONE 在客户端不显示消息
             // WINGS_BLOCKED 的提示"翅膀被阻挡或损坏"对禁空场景语义不准确
+            // 但"不显示消息"会让玩家以为按键失灵，故用禁空专用消息自行补齐反馈
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendSystemMessage(Component.translatable("message.beloong.flight_banned"));
+            }
             cir.setReturnValue(ToggleFlight.Result.NONE);
         }
     }
