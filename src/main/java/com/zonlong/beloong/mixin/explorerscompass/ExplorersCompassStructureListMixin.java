@@ -43,6 +43,12 @@ import java.util.Optional;
  * "本维度没有 placement"的条目剔掉，让罗盘列表 == 罗盘真的能搜到的集合；结构在被迁移到的维度
  * （如 {@code beloong:disaster}）里照常列出、照常可搜。失败时（异常）保留原始列表，属于纯降级。</p>
  *
+ * <p><b>为什么 RETURN 注入也必须写 {@code cancellable = true}</b>：
+ * {@code CallbackInfoReturnable.setReturnValue} 内部走 {@code CallbackInfo.cancel()}，
+ * 非 cancellable 的回调会抛 {@code CancellationException}（"The call ... is not cancellable."），
+ * 而本方法自带 {@code catch (Throwable)} 兜底 ⇒ 漏写就不会报错，只会每 tick 记一条 ERROR 并静默不生效。
+ * 同类写法见 {@code mixin/terrablender/RegionsGetMixin}。</p>
+ *
  * <p>目标模组 {@code explorerscompass} 是本整合包内置、不在 Gradle 依赖里 ⇒ 用字符串 {@code targets}
  * + {@code @Pseudo} + {@code require = 0}（模组缺席 / 上游改名都退化为静默不生效）；
  * {@code mods.toml} 里已补 {@code type="optional"} 声明。</p>
@@ -54,7 +60,8 @@ public abstract class ExplorersCompassStructureListMixin {
     /**
      * 剔除在 {@code level} 所在维度没有任何 {@code StructurePlacement} 的结构条目。
      */
-    @Inject(method = "getAllowedStructureKeys", at = @At("RETURN"), remap = false, require = 0)
+    @Inject(method = "getAllowedStructureKeys", at = @At("RETURN"),
+            cancellable = true, remap = false, require = 0)
     private static void beloong$dropStructuresWithoutPlacement(ServerLevel level,
                                                               CallbackInfoReturnable<List<ResourceLocation>> cir) {
         List<ResourceLocation> allowed = cir.getReturnValue();
