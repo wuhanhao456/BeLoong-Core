@@ -326,6 +326,20 @@ config = "beloong.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# Explorer's Compass（结构罗盘）—— 可选兼容：它的结构列表取「整个结构注册表」、不含维度判断，
+# 而本整合包把 112 个结构迁进 beloong:disaster_* / the_end_* / the_nether_* 结构集、清空了它们
+# 原来的 81 个结构集（见 BeLoong 仓库的 worldgen/structure_set 覆盖）⇒ 罗盘在别的维度仍列出这些
+# 结构，点下去必然"找不到结构"（issue PorkChop-ZLG/BeLoong#383）。修复见
+# mixin/explorerscompass/ExplorersCompassStructureListMixin。
+# 注：本模组不进 Gradle 依赖（该 mixin 用字符串 targets + @Pseudo，不需要编译期类），
+# 故只补这里的声明；按 AGENTS.md 四 的例外，纯兼容条目不写 versionRange
+# （该 jar 的版本串是字面量 "1.21.1-3.4.0-neoforge"，写区间有把在场版本挡在门外的风险）。
+[[dependencies.${mod_id}]]
+    modId="explorerscompass"
+    type="optional"
+    ordering="AFTER"
+    side="BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.
