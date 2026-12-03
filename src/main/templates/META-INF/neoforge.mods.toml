@@ -331,8 +331,10 @@ config = "beloong.mixins.json"
 # 原来的 81 个结构集（见 BeLoong 仓库的 worldgen/structure_set 覆盖）⇒ 罗盘在别的维度仍列出这些
 # 结构，点下去必然"找不到结构"（issue PorkChop-ZLG/BeLoong#383）。修复见
 # mixin/explorerscompass/ExplorersCompassStructureListMixin。
-# 注：本模组不进 Gradle 依赖（该 mixin 用字符串 targets + @Pseudo，不需要编译期类），
-# 故只补这里的声明；按 AGENTS.md 四 的例外，纯兼容条目不写 versionRange
+# 注：mixin 用字符串 targets + @Pseudo，不需要编译期类；Gradle 依赖按 AGENTS.md 四
+# 「Gradle 依赖 / toml 声明 / mixin 注解三段齐全」补成对（compileOnly + localRuntime，
+# 坐标 curse.maven:explorers-compass-491794:7892943，jar 与包内 mods/ 逐字节一致）；
+# 按 AGENTS.md 四 的例外，纯兼容条目不写 versionRange
 # （该 jar 的版本串是字面量 "1.21.1-3.4.0-neoforge"，写区间有把在场版本挡在门外的风险）。
 [[dependencies.${mod_id}]]
     modId="explorerscompass"
