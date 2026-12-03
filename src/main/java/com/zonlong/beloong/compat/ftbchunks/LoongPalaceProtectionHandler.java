@@ -1,5 +1,6 @@
 package com.zonlong.beloong.compat.ftbchunks;
 
+import by.dragonsurvivalteam.dragonsurvival.registry.DSBlocks;
 import com.zonlong.beloong.BeLoongCore;
 import com.zonlong.beloong.Config;
 import dev.architectury.event.CompoundEventResult;
@@ -84,6 +85,16 @@ public final class LoongPalaceProtectionHandler {
         }
 
         Item heldItem = player.getItemInHand(event.getHand()).getItem();
+        // 龙魂塑像：龙宫保护会拦下放置，若不提前说明，玩家只会看到 FTB 的通用“操作被阻止”。
+        // 见 PorkChop-ZLG/BeLoong#461（教程教玩家在龙宫摆放龙魂，放置被拦后物品曾整格消失）。
+        if (isDragonSoul(heldItem) && shouldPreventEdit(player, event.getLevel())) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+            denyPlayerInteraction(player, event.getHand(), false, Component.translatable(
+                    "message.beloong.loong_palace.dragon_soul_placement_denied").withStyle(ChatFormatting.GOLD));
+            return;
+        }
+
         boolean flowerPotEdit = player.level().getBlockState(event.getPos()).getBlock() instanceof FlowerPotBlock
                 && shouldPreventPlayerInteraction(player, Config.LoongPalaceProtection.protectFlowerPotEdits);
         boolean fluidEdit = isFluidContainer(heldItem)
@@ -277,6 +288,15 @@ public final class LoongPalaceProtectionHandler {
         return item instanceof BucketItem || item instanceof SolidBucketItem;
     }
 
+    /**
+     * 龙魂（Dragon Survival 的龙魂塑像物品）身份判定。
+     *
+     * <p>复用 DS 自己注册的方块物品，不复制 id 字符串、不另建状态副本。
+     */
+    private static boolean isDragonSoul(Item item) {
+        return item == DSBlocks.DRAGON_SOUL.get().asItem();
+    }
+
     private static boolean shouldPreventEnvironment(
             LevelAccessor level, @Nullable Entity actor,
             ModConfigSpec.BooleanValue category) {
@@ -294,11 +314,17 @@ public final class LoongPalaceProtectionHandler {
     }
 
     private static void notifyPlayer(ServerPlayer player) {
+        notifyPlayer(player, defaultDeniedMessage());
+    }
+
+    private static void notifyPlayer(ServerPlayer player, Component message) {
         if (!(player instanceof FakePlayer)) {
-            player.displayClientMessage(
-                    Component.translatable("ftbchunks.action_prevented").withStyle(ChatFormatting.GOLD),
-                    true);
+            player.displayClientMessage(message, true);
         }
+    }
+
+    private static Component defaultDeniedMessage() {
+        return Component.translatable("ftbchunks.action_prevented").withStyle(ChatFormatting.GOLD);
     }
 
     /**
@@ -343,6 +369,11 @@ public final class LoongPalaceProtectionHandler {
 
     private static void denyPlayerInteraction(
             ServerPlayer player, InteractionHand hand, boolean syncFullInventory) {
+        denyPlayerInteraction(player, hand, syncFullInventory, defaultDeniedMessage());
+    }
+
+    private static void denyPlayerInteraction(
+            ServerPlayer player, InteractionHand hand, boolean syncFullInventory, Component message) {
         if (syncFullInventory) {
             player.inventoryMenu.sendAllDataToRemote();
         } else {
@@ -350,6 +381,6 @@ public final class LoongPalaceProtectionHandler {
             player.connection.send(new ClientboundContainerSetSlotPacket(
                     -2, 0, slot, player.getItemInHand(hand)));
         }
-        notifyPlayer(player);
+        notifyPlayer(player, message);
     }
 }
