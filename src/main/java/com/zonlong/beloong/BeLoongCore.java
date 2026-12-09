@@ -24,6 +24,7 @@ import com.zonlong.beloong.command.NpcCommand;
 import com.zonlong.beloong.compat.betterendisland.DragonSummonHandler;
 import com.zonlong.beloong.compat.bomd.LichLootFloatHandler;
 import com.zonlong.beloong.compat.dragonsurvival.ClawSwordAdvancementHandler;
+import com.zonlong.beloong.compat.ftbchunks.DragonHornClaimPassHandler;
 import com.zonlong.beloong.compat.ftbchunks.LoongPalaceProtectionHandler;
 import com.zonlong.beloong.compat.healthbars.ExecuteMarkSyncPayload;
 import com.zonlong.beloong.compat.ironsspellbooks.DeadKingAdvancementHandler;
@@ -171,6 +172,7 @@ public class BeLoongCore {
         }
         if (ModList.get().isLoaded("ftbchunks")) {
             LoongPalaceProtectionHandler.register();
+            DragonHornClaimPassHandler.register();
         }
         if (ModList.get().isLoaded("betterendisland")) {
             NeoForge.EVENT_BUS.register(new DragonSummonHandler());
